@@ -1,0 +1,22 @@
+[project]
+name = "lonestar"
+version = "0.1.0"
+description = "Lonestar Equip Pros field service app: AI work order intake, estimate checks, review queue"
+requires-python = ">=3.11"
+dependencies = [
+  "anthropic>=0.75",
+  "fastapi>=0.115",
+  "uvicorn[standard]>=0.30",
+  "psycopg[binary]>=3.2",
+  "pydantic>=2.8",
+  "python-multipart>=0.0.9",
+  "httpx>=0.27",
+  "mcp>=2,<3",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = [".", "tests"]
