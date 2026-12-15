@@ -1,0 +1,50 @@
+{
+  "name": "Lonestar: customer email to work order draft",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": { "item": [{ "mode": "everyMinute" }] },
+        "filters": { "foldersToInclude": ["Inbox"] },
+        "options": {}
+      },
+      "name": "New email in office inbox",
+      "type": "n8n-nodes-base.microsoftOutlookTrigger",
+      "typeVersion": 1,
+      "position": [0, 0],
+      "credentials": { "microsoftOutlookOAuth2Api": { "name": "Office Outlook" } }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [{ "value1": "={{ $json.subject.toLowerCase() }}", "operation": "regex",
+                       "value2": "repair|broke|down|leak|service|won.?t start|quote|estimate" }]
+        }
+      },
+      "name": "Looks like a service request",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [240, 0]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.LONESTAR_API_URL }}/api/intake/email",
+        "sendHeaders": true,
+        "headerParameters": { "parameters": [{ "name": "Authorization", "value": "=Bearer {{ $env.LONESTAR_INTAKE_TOKEN }}" }] },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ sender: $json.from.emailAddress.address, subject: $json.subject, body: $json.bodyPreview }) }}",
+        "options": {}
+      },
+      "name": "Send to Lonestar intake",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, -80]
+    }
+  ],
+  "connections": {
+    "New email in office inbox": { "main": [[{ "node": "Looks like a service request", "type": "main", "index": 0 }]] },
+    "Looks like a service request": { "main": [[{ "node": "Send to Lonestar intake", "type": "main", "index": 0 }], []] }
+  },
+  "settings": {}
+}

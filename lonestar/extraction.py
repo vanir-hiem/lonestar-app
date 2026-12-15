@@ -172,7 +172,7 @@ class DemoExtractor:
         equip = next((e for e in known.equipment if e["serial"] and _norm(e["serial"]) in flat), None)
         if equip:
             serial, equip_desc = equip["serial"], f"{equip['make']} {equip['model']}"
-        hours = HOURS_RE.search(text)
+        hours = ([None] + list(HOURS_RE.finditer(text)))[-1]   # the total is usually written last
         problem = PROBLEM_RE.search(text)
         work = WORK_RE.search(text)
         parts = [ExtractedPart(description=m.group(2).strip(), part_number=m.group(3),

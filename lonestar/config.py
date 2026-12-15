@@ -16,6 +16,7 @@ class Config:
     # Demo mode swaps every outside service (Claude, Outlook, QuickBooks) for a local stand-in.
     demo: bool = os.environ.get("LONESTAR_DEMO", "1") == "1"
     default_threshold: float = float(os.environ.get("LONESTAR_THRESHOLD", "0.85"))
+    timezone: str = os.environ.get("LONESTAR_TZ", "America/Chicago")   # the shop's local day
     export_dir: str = os.environ.get("LONESTAR_EXPORT_DIR", "exports")
     upload_dir: str = os.environ.get("LONESTAR_UPLOAD_DIR", "uploads")
 

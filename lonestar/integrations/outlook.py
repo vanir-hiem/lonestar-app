@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import datetime as dt
 import os
+from zoneinfo import ZoneInfo
 
 import psycopg
 
@@ -45,7 +46,7 @@ def match_site(conn: psycopg.Connection, event: dict) -> int | None:
     return None
 
 
-def book_from_event(conn: psycopg.Connection, event: dict) -> dict:
+def book_from_event(conn: psycopg.Connection, event: dict, tz: str = "America/Chicago") -> dict:
     """Create or update the job for an Outlook event and tell the assigned tech."""
     tech = match_technician(conn, event)
     site = match_site(conn, event)
@@ -66,7 +67,7 @@ def book_from_event(conn: psycopg.Connection, event: dict) -> dict:
     if tech:
         verb = "cancelled" if cancelled else ("New job" if job["created"] else "Job updated")
         conn.execute("insert into notifications (technician_id, job_id, message) values (%s,%s,%s)",
-                     (tech, job["id"], f"{verb}: {event.get('subject', '')} at {start:%a %b %d %I:%M %p}"))
+                     (tech, job["id"], f"{verb}: {event.get('subject', '')}, {start.astimezone(ZoneInfo(tz)):%a %b %d %-I:%M %p}"))
     return {"job_id": job["id"], "created": job["created"], "technician_id": tech, "site_id": site,
             "needs_attention": tech is None or site is None}
 

@@ -71,14 +71,13 @@ def me(user: Annotated[User, Depends(current_user)]):
 
 @app.get("/api/my/jobs")
 def my_jobs(user: Annotated[User, Depends(tech)], day: dt.date | None = None):
-    day = day or dt.date.today()
     with session(cfg.database_url, user) as conn:
         return conn.execute(
             """select j.id, j.summary, j.status, j.scheduled_start, j.scheduled_end,
                       s.name as site, s.address, s.access_notes, c.name as customer
                from jobs j left join sites s on s.id = j.site_id left join customers c on c.id = s.customer_id
-               where j.scheduled_start::date = %s and j.status <> 'cancelled' order by j.scheduled_start""",
-            (day,)).fetchall()
+               where (j.scheduled_start at time zone %s)::date = coalesce(%s, (now() at time zone %s)::date)
+                 and j.status <> 'cancelled' order by j.scheduled_start""", (cfg.timezone, day, cfg.timezone)).fetchall()
 
 
 @app.get("/api/my/notifications")
@@ -340,12 +339,12 @@ def reference(user: Annotated[User, Depends(office)]):
 
 @app.get("/api/jobs")
 def jobs(user: Annotated[User, Depends(office)], day: dt.date | None = None):
-    day = day or dt.date.today()
     with session(cfg.database_url, user) as conn:
         return conn.execute(
             """select j.*, t.name as technician, s.name as site from jobs j
                left join technicians t on t.id = j.technician_id left join sites s on s.id = j.site_id
-               where j.scheduled_start::date = %s order by j.scheduled_start""", (day,)).fetchall()
+               where (j.scheduled_start at time zone %s)::date = coalesce(%s, (now() at time zone %s)::date)
+               order by j.scheduled_start""", (cfg.timezone, day, cfg.timezone)).fetchall()
 
 
 # ------------------------------------------------------------------ intake from n8n and Outlook
@@ -374,7 +373,7 @@ def intake_email(msg: EmailIn, user: Annotated[User, Depends(office)],
 @app.post("/api/outlook/demo-event")
 def outlook_demo_event(event: dict, user: Annotated[User, Depends(office)]):
     with session(cfg.database_url, user, "system") as conn:
-        return outlook.book_from_event(conn, event)
+        return outlook.book_from_event(conn, event, cfg.timezone)
 
 
 @app.post("/api/outlook/notify")
@@ -392,12 +391,13 @@ async def outlook_notify(request: Request, validationToken: str | None = None):
         event = graph.get_event(n["resourceData"]["id"])
         with session(cfg.database_url, None, "system") as conn:
             conn.execute("select set_config('app.role', 'office', true)")
-            booked.append(outlook.book_from_event(conn, event))
+            booked.append(outlook.book_from_event(conn, event, cfg.timezone))
     return {"booked": booked}
 
 
 # ------------------------------------------------------------------ static apps
 
+app.mount("/shared", StaticFiles(directory=WEB / "shared"), name="shared")
 app.mount("/tech", StaticFiles(directory=WEB / "tech", html=True), name="tech")
 app.mount("/dashboard", StaticFiles(directory=WEB / "dashboard", html=True), name="dashboard")
 

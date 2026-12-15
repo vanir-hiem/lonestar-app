@@ -1,0 +1,8 @@
+{
+  "name": "lonestar-dashboard",
+  "version": "0.1.0",
+  "description": "Lonestar Equip Pros office dashboard (desktop)",
+  "main": "main.js",
+  "scripts": { "start": "electron ." },
+  "devDependencies": { "electron": "^39.0.0" }
+}

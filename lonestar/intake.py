@@ -11,6 +11,10 @@ from .db import set_actor, User
 from .extraction import Extractor, KnownRecords, Photo, route, verify
 
 
+LABELS = {"customer": "Customer:", "site": "Site:", "equipment_serial": "Serial:", "problem": "Problem:",
+          "work_performed": "Work done:", "hours": "Hours:"}
+
+
 @dataclass
 class Submission:
     text: str
@@ -78,7 +82,7 @@ def process(conn: psycopg.Connection, user: User | None, sub: Submission, extrac
     for path in sub.photo_paths:
         conn.execute("insert into work_order_photos (work_order_id, file_path) values (%s,%s)", (wo, path))
     if status == "needs_review":
-        reason = "; ".join(f"{k}: {v}" for k, v in verified.notes.items()) or "confidence below threshold"
+        reason = "; ".join(f"{LABELS.get(k, k)} {v}" for k, v in verified.notes.items()) or "confidence below threshold"
         conn.execute("insert into review_items (work_order_id, reason, low_fields) values (%s,%s,%s)",
                      (wo, reason, low))
     set_actor(conn, user, "person")
