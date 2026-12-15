@@ -63,7 +63,7 @@ const VIEWS = {
       $('#items').append(div);
       if (item.work_order_id) await renderWorkOrderReview(div, item);
       else div.innerHTML = `<div class="row"><h3>Estimate #${item.estimate_id}</h3>${statusPill('flagged')}</div>
-        <div>${esc(item.reason)}: ${item.low_fields.map(esc).join(', ')}</div>
+        <div>${esc(item.reason)}: ${item.low_fields.map(f => esc(f.replaceAll('_', ' '))).join(', ')}</div>
         <div><button class="primary" data-open-est="${item.estimate_id}">Open estimate</button></div>`;
     }
     main.querySelectorAll('[data-open-est]').forEach(b => b.onclick = () => openEstimate(+b.dataset.openEst));
@@ -120,7 +120,7 @@ async function renderWorkOrderReview(div, item) {
     `<option value="${o.id}" ${o.id === cur ? 'selected' : ''}>${esc(o.name || `${o.serial} · ${o.unit_number || ''} ${o.make || ''}`)}</option>`).join('')}</select>`;
   div.innerHTML = `
     <div class="row" style="justify-content:space-between"><h3>Work order #${wo.id}</h3>
-      <span class="small muted">${esc(wo.source.replaceAll('_', ' '))} · ${esc(item.technician || '')} · ${when(wo.created_at)}</span></div>
+      <span class="small muted">${[wo.source.replaceAll('_', ' '), item.technician, when(wo.created_at)].filter(Boolean).map(esc).join(' · ')}</span></div>
     <div class="small" style="color:var(--warn)"><b>Why it's here:</b> ${esc(item.reason)}</div>
     <div class="grid2">
       <div class="stack"><div class="small muted">What the tech or customer wrote</div><pre class="src">${esc(wo.raw_text)}</pre>
