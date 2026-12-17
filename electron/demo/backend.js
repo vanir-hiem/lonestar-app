@@ -4,7 +4,8 @@
 // Ported pieces: Outlook booking (outlook.py), demo extractor + verify + route
 // (extraction.py, intake.py) and the 7-rule estimate check (estimates.py).
 'use strict';
-const fs = require('fs');
+// `store` is a file path (desktop app) or an object with load() and save(text) (browser demo).
+const fs = typeof require === 'function' ? require('fs') : null;
 
 const REQUIRED = ['customer', 'site', 'equipment_serial', 'problem', 'work_performed', 'hours'];
 const LABELS = { customer: 'Customer:', site: 'Site:', equipment_serial: 'Serial:', problem: 'Problem:', work_performed: 'Work done:', hours: 'Hours:' };
@@ -57,14 +58,14 @@ function seed() {
 }
 
 class Backend {
-  constructor(file) {
-    this.file = file;
+  constructor(store) {
+    this.store = typeof store === 'string' ? { load: () => fs.existsSync(store) ? fs.readFileSync(store, 'utf8') : null, save: t => fs.writeFileSync(store, t) } : store;
     this.s = null;
-    if (file && fs.existsSync(file)) { try { this.s = JSON.parse(fs.readFileSync(file, 'utf8')); } catch { this.s = null; } }
+    try { const t = this.store?.load(); this.s = t ? JSON.parse(t) : null; } catch { this.s = null; }
     if (!this.s || this.s.version !== 1) this.reset(); else this.rollForward();
   }
 
-  save() { if (this.file) fs.writeFileSync(this.file, JSON.stringify(this.s)); }
+  save() { try { this.store?.save(JSON.stringify(this.s)); } catch { /* storage unavailable: keep going in memory */ } }
   id(table) { this.s.seq[table] = (this.s.seq[table] || 0) + 1; return this.s.seq[table]; }
   insert(table, row, actor) {
     const r = { id: this.id(table), ...row };
@@ -466,4 +467,5 @@ class Backend {
   }
 }
 
-module.exports = { Backend, HttpError };
+if (typeof module !== 'undefined') module.exports = { Backend, HttpError };
+else Object.assign(globalThis, { Backend, HttpError });

@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lonestar tech app demo</title>
+<meta name="claude:search" content="A clickable demo of a field technician's phone app for a heavy equipment repair company. Sign in as a tech, see today's jobs, get a new job from the office, and write and send a work order. Sample data only; a side panel shows what the office receives.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/*BASE_CSS*/
+:root{color-scheme:light}
+html,body{overflow-x:clip}
+body{min-height:100vh}
+#bar{position:relative;z-index:5;display:flex;gap:6px;align-items:center;flex-wrap:wrap;background:#B3261E;color:#fff;padding:6px 10px;font:600 13px Inter,system-ui,sans-serif}
+#bar .tag{background:#fff;color:#B3261E;border-radius:999px;padding:1px 9px;font-size:12px}
+#bar .sp{flex:1}
+#bar button{min-height:34px;padding:0 10px;border-radius:8px;border:1px solid rgba(255,255,255,.55);background:transparent;color:#fff;font-size:13px}
+#bar button.hi{background:#fff;color:#B3261E;border-color:#fff}
+#phone{background:var(--ground);min-height:100vh}
+header{background:var(--ink);color:#fff;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:2}
+header img{height:34px;background:#fff;border-radius:6px;padding:3px}
+main{padding:16px;display:flex;flex-direction:column;gap:14px;max-width:560px;margin:0 auto}
+.job{display:flex;flex-direction:column;gap:6px}
+.job .time{font:700 18px 'Space Grotesk',Inter,sans-serif}
+.banner{background:var(--warnbg);color:var(--warn);border-radius:10px;padding:10px 12px;font-weight:600;cursor:pointer}
+.big{width:100%;min-height:52px;font-size:17px}
+#offline{background:#33383D;color:#fff;text-align:center;padding:6px;font-size:13px}
+#side{display:none}
+dialog{border:0;border-radius:16px;padding:0;max-width:min(560px,94vw);width:100%;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(28,31,34,.55)}
+.dlg{padding:18px;display:flex;flex-direction:column;gap:12px;max-height:85vh;overflow:auto}
+.dlg h2{font-size:22px}
+.side h2{font-size:22px;margin-bottom:6px}
+.side ol{padding-left:20px;margin:6px 0}.side li{margin:6px 0}
+.wo{border-bottom:1px solid var(--line);padding:8px 0}.wo:last-child{border:0}
+.toast{bottom:24px}
+/* Wide screens: the app sits in a phone frame, with the explainer beside it. */
+@media (min-width:900px){
+  body{background:#1C1F22;display:flex;justify-content:center;align-items:flex-start;gap:40px;padding:28px 20px}
+  #wrap{width:400px;height:820px;border-radius:44px;background:#000;padding:12px;box-shadow:0 30px 80px rgba(0,0,0,.5);flex:none}
+  #screen{height:100%;border-radius:34px;overflow:auto;background:var(--ground);position:relative}
+  #phone{min-height:100%}
+  #side{display:block;max-width:460px;color:#EEEBE4}
+  .side .card{background:#25292D;border-color:#3A3F44;color:#EEEBE4}
+  .side .muted{color:#B5B0A5}
+  .side button{background:#fff}
+}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="screen">
+  <div id="bar"><span class="tag">DEMO</span><span>Tech phone</span><span class="sp"></span>
+    <button id="bookBtn" class="hi">Office: book me a job</button><button id="officeBtn">What the office sees</button>
+    <button id="helpBtn">Help</button><button id="switchBtn">Switch tech</button></div>
+  <div id="phone">
+    <div id="offline" hidden>No signal. Work orders are saved on this phone and send when you're back online.</div>
+    <header><img src="LOGO" alt="Lonestar Equip Pros"><span id="who" class="small"></span></header>
+    <main id="main"></main>
+  </div>
+</div></div>
+
+<aside id="side" class="side stack">
+  <img src="LOGO" alt="Lonestar Equip Pros" style="width:180px;background:#fff;border-radius:10px;padding:8px">
+  <h1 style="font-size:36px;line-height:1.05">The tech's phone app</h1>
+  <p class="muted" style="margin:0">This is what your techs would carry in the field. Tap through it like a real phone. Customers and techs here are made up.</p>
+  <div class="card"><h2>Try this</h2><div id="steps"></div></div>
+  <div class="row"><button class="primary" id="bookBtn2">Office: book me a job</button><button id="officeBtn2">What the office sees</button><button id="resetBtn">Start over</button></div>
+  <p class="small muted">On a phone, open this same link and it fills the screen.</p>
+</aside>
+
+<dialog id="dlg"><div class="dlg" id="dlgBody"></div></dialog>
+
+<script>
+/*BACKEND_JS*/
+</script>
+<script>
+{
+  const KEY = 'lonestar_phone_demo_v1';
+  const store = { load: () => { try { return localStorage.getItem(KEY); } catch { return null; } }, save: t => { try { localStorage.setItem(KEY, t); } catch {} } };
+  const backend = new Backend(store);
+  window.demoBackend = backend;
+  const realFetch = window.fetch.bind(window);
+  window.fetch = async (input, opts = {}) => {
+    const url = new URL(typeof input === 'string' ? input : input.url, location.href);
+    if (!url.pathname.startsWith('/api/') && !String(input).startsWith('/api/')) return realFetch(input, opts);
+    const path = String(input).split('?')[0], query = new URLSearchParams(String(input).split('?')[1] || '');
+    const token = String((opts.headers || {}).Authorization || '').replace(/^Bearer\s+/, '');
+    let body = null;
+    if (opts.body instanceof FormData) body = { text: opts.body.get('text'), job_id: opts.body.get('job_id'), work_date: opts.body.get('work_date'), photos: opts.body.getAll('photos').length };
+    else if (opts.body) body = JSON.parse(opts.body);
+    try { return new Response(JSON.stringify(backend.handle(opts.method || 'GET', path, query, token, body)), { status: 200, headers: { 'content-type': 'application/json' } }); }
+    catch (e) { return new Response(JSON.stringify({ detail: e.detail || e.message }), { status: e.status || 500, headers: { 'content-type': 'application/json' } }); }
+  };
+}
+</script>
+<script type="module">
+/*TECH_APP_JS*/
+</script>
+<script>
+{
+  const $ = s => document.querySelector(s);
+  const b = window.demoBackend;
+  const esc2 = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const STEPS = [
+    'Pick a tech and tap <b>Sign in</b>.',
+    'Tap <b>Office: book me a job</b>. That is the office typing a job into Outlook. A <b>New job</b> message pops up and the job is on today\'s list.',
+    'Tap <b>Finish job: write work order</b>. Type what was wrong, what you fixed, parts and hours, like a tech would with talk-to-text.',
+    'Tap <b>Send work order</b>. With no signal it waits on the phone and sends later.',
+    'Tap <b>What the office sees</b>. Clear notes go straight through. Anything the app isn\'t sure about waits for the office to check.'];
+  $('#steps').innerHTML = '<ol>' + STEPS.map(s => `<li>${s}</li>`).join('') + '</ol>';
+  const dlg = $('#dlg'), body = $('#dlgBody');
+  const open = html => { body.innerHTML = html + '<button class="primary" data-close>Close</button>'; dlg.showModal(); };
+  dlg.addEventListener('click', e => { if (e.target === dlg || e.target.closest('[data-close]')) dlg.close(); });
+  const me = () => { try { return b.actor(localStorage.getItem('lonestar_token') || ''); } catch { return null; } };
+  const JOBS = [['Loader won\'t start', 3], ['Hydraulic leak on loader L-12', 1], ['Boom lift annual inspection', 2], ['Track loader TL-2 throwing a code', 4], ['Milling machine 500 hr service', 4]];
+
+  function book() {
+    const a = me();
+    if (!a || a.user.role !== 'tech') return open('<h2>Sign in first</h2><p>Pick a tech on the phone and tap Sign in. Then the office can book a job for that tech.</p>');
+    const [subject, siteId] = JOBS[Math.floor(Math.random() * JOBS.length)];
+    const site = b.s.sites.find(s => s.id === siteId), tech = b.s.technicians.find(t => t.id === a.user.technician_id);
+    const start = new Date(Date.now() + 30 * 60 * 1000); start.setMinutes(start.getMinutes() < 30 ? 30 : 0); if (start.getMinutes() === 0) start.setHours(start.getHours() + 1);
+    if (start.toDateString() !== new Date().toDateString()) start.setTime(new Date().setHours(23, 0, 0, 0));
+    b.bookFromEvent({ id: 'phone-' + Date.now(), subject, location: { displayName: site.name }, attendees: [{ emailAddress: { address: tech.email } }],
+      start: { dateTime: start.toISOString() }, end: { dateTime: new Date(start.getTime() + 2 * 3600e3).toISOString() } }, { user: b.s.users.find(u => u.token === 'demo-office'), kind: 'system' });
+    b.save();
+    location.reload();
+  }
+  function office() {
+    const s = b.s, name = (t, id) => s[t].find(x => x.id === id)?.name || '';
+    const rows = s.work_orders.slice().sort((x, y) => y.id - x.id).map(w => {
+      const r = s.review_items.find(i => i.work_order_id === w.id && i.status === 'open');
+      const pill = w.status === 'auto_saved' ? '<span class="pill ok">went straight through</span>' : w.status === 'approved' ? '<span class="pill ok">approved</span>' : '<span class="pill warn">office will check</span>';
+      return `<div class="wo"><div class="row" style="justify-content:space-between"><b>Work order #${w.id}</b>${pill}</div>
+        <div class="small">${esc2(name('customers', w.customer_id) || 'Customer not clear')} · ${esc2(name('technicians', w.technician_id) || 'customer email')}</div>
+        ${r ? `<div class="small" style="color:var(--warn)">Why: ${esc2(r.reason)}</div>` : ''}</div>`;
+    }).join('');
+    open(`<h2>What the office sees</h2><p class="small muted" style="margin:0">Every work order lands on the office computer. Nothing reaches QuickBooks or the customer until the office approves it.</p><div>${rows}</div>`);
+  }
+  function help() { open(`<h2>How to try it</h2><ol>${STEPS.map(s => `<li style="margin:6px 0">${s}</li>`).join('')}</ol><p class="small muted">Sample data only. <button id="resetIn">Start over</button></p>`); $('#resetIn').onclick = reset; }
+  function reset() {
+    open('<h2>Start over?</h2><p>Jobs and work orders go back to the sample day.</p><button class="danger" id="yes">Start over</button>');
+    $('#yes').onclick = () => { b.reset(); try { localStorage.removeItem('lonestar_token'); } catch {} location.reload(); };
+  }
+  for (const [ids, fn] of [[['#bookBtn', '#bookBtn2'], book], [['#officeBtn', '#officeBtn2'], office], [['#helpBtn'], help], [['#resetBtn'], reset]])
+    for (const id of ids) $(id).onclick = fn;
+  $('#switchBtn').onclick = () => { try { localStorage.removeItem('lonestar_token'); } catch {} location.reload(); };
+}
+</script>
+</body>
+</html>
