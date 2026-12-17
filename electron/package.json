@@ -19,9 +19,27 @@
   "build": {
     "appId": "com.lonestarequippros.demo",
     "artifactName": "Lonestar-App-Demo-Setup-${version}.${ext}",
-    "files": ["main.js", "demo/**", "web/**", "build/icon.png"],
-    "directories": { "output": "dist", "buildResources": "build" },
-    "win": { "target": [{ "target": "nsis", "arch": ["x64"] }], "icon": "build/icon.png" },
+    "files": [
+      "main.js",
+      "demo/**",
+      "web/**",
+      "build/icon.png"
+    ],
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png"
+    },
     "nsis": {
       "oneClick": true,
       "perMachine": false,
@@ -30,7 +48,24 @@
       "shortcutName": "Lonestar App Demo",
       "runAfterFinish": true
     },
-    "mac": { "target": [{ "target": "dmg", "arch": ["universal"] }], "icon": "build/icon.png", "category": "public.app-category.business", "identity": null },
-    "dmg": { "artifactName": "Lonestar-App-Demo-${version}.${ext}" }
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "universal"
+          ]
+        }
+      ],
+      "icon": "build/icon.png",
+      "category": "public.app-category.business",
+      "identity": "-",
+      "hardenedRuntime": false,
+      "gatekeeperAssess": false
+    },
+    "dmg": {
+      "artifactName": "Lonestar-App-Demo-${version}.${ext}",
+      "title": "Lonestar App Demo"
+    }
   }
 }
