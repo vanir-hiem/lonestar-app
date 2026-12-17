@@ -1,0 +1,42 @@
+name: desktop demo installers
+on:
+  push:
+    branches: [main, "claude/**"]
+    paths: ["electron/**", "web/**", ".github/workflows/desktop-demo.yml"]
+  workflow_dispatch:
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            script: dist:win
+            files: electron/dist/*.exe
+            name: Lonestar-App-Demo-Windows
+          - os: macos-latest
+            script: dist:mac
+            files: electron/dist/*.dmg
+            name: Lonestar-App-Demo-Mac
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: electron
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: electron/package-lock.json
+      - run: npm ci
+      - run: node -e "const {Backend}=require('./demo/backend');const b=new Backend(null);if(b.metrics().intake.work_orders!==4)process.exit(1)"
+      - run: npm run ${{ matrix.script }}
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.name }}
+          path: ${{ matrix.files }}
+          if-no-files-found: error
+          retention-days: 30

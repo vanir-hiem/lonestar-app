@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Welcome to the Lonestar app demo</title>
+<link rel="stylesheet" href="/shared/base.css">
+<link rel="stylesheet" href="/demo/demo.css">
+</head>
+<body>
+<img src="/shared/logo.png" alt="Lonestar Equip Pros" style="width:170px">
+<h1>Welcome! Here's a quick tour.</h1>
+<p class="lead">This is a test version of the Lonestar app, made so you can try it and tell us what to change.
+  The customers, techs and prices are all made up. Nothing you do here reaches Outlook, QuickBooks or anyone's phone, so click anything you like.</p>
+
+<div class="stack">
+  <div class="card step"><div class="num">1</div><div><b>You have two windows</b>
+    <p>The big window is <b>your office dashboard</b>, the part you'd use on this computer.
+      The narrow one is <b>a tech's phone</b>, so you can see what a tech would see out in the field.</p>
+    <p class="small muted">The red bar at the top of each window has the demo buttons. You can open this tour again with "How it works".</p></div></div>
+
+  <div class="card step"><div class="num">2</div><div><b>Sign in</b>
+    <p>On the dashboard, leave "Office" picked and click <kbd>Sign in</kbd>. On the phone, pick any tech and sign in.</p></div></div>
+
+  <div class="card step"><div class="num">3</div><div><b>Book a job the way you do today</b>
+    <p>Click <kbd>Book a job (pretend Outlook)</kbd>. In the real app you keep typing jobs into your Outlook calendar.
+      This form stands in for Outlook. Pick a tech and send it, and watch their phone get a <b>"New job"</b> message.</p>
+    <div class="row" style="margin-top:8px"><button class="primary" onclick="demo.open('book')">Book a job now</button></div></div></div>
+
+  <div class="card step"><div class="num">4</div><div><b>Be the tech: write the work order</b>
+    <p>On the phone, tap <kbd>Finish job: write work order</kbd>. Type what was wrong, what you fixed, the parts and the hours, then send it.
+      Techs can use talk-to-text, and it saves on the phone if there's no signal.</p>
+    <p class="small muted">Try leaving something out, like the serial number. Anything the app isn't sure about goes to you to check instead of straight through.</p></div></div>
+
+  <div class="card step"><div class="num">5</div><div><b>Back in the office: check what came in</b>
+    <ul>
+      <li><b>Work orders</b>: everything the techs sent.</li>
+      <li><b>Review queue</b>: anything the app wasn't sure about waits here for you. Example: Jordan's note didn't give a serial number.
+        Pick the right customer and machine, then <kbd>Approve</kbd>.</li>
+      <li><b>Estimates</b>: Estimate #1 has a mistake on purpose (5 hours billed, but the tech logged 3.5).
+        Open it and see the check catch it. Fix the hours, then <kbd>Approve and send to QuickBooks</kbd>.</li>
+    </ul>
+    <p class="small muted">In the real app, approving sends an <b>estimate</b> to QuickBooks, and you turn it into the invoice there just like you do now.</p></div></div>
+
+  <div class="card step"><div class="num">6</div><div><b>Look around</b>
+    <p><b>Today</b> shows the day's jobs, <b>Numbers</b> shows how much time the app saves, and the <b>Audit log</b> keeps track of who changed what.</p></div></div>
+
+  <div class="card step done"><div class="num">7</div><div><b>Tell us what you think</b>
+    <p>Click <kbd>Give feedback</kbd> any time. Write what you like, what's confusing and what's missing.
+      Your notes are saved on your Desktop in a file called <b>Lonestar app feedback.txt</b>.</p>
+    <div class="row" style="margin-top:8px"><button class="primary" onclick="demo.open('notes')">Give feedback</button>
+      <button onclick="window.close()">Close the tour and start</button></div></div></div>
+</div>
+</body>
+</html>

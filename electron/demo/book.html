@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>New appointment (pretend Outlook)</title>
+<link rel="stylesheet" href="/shared/base.css">
+<link rel="stylesheet" href="/demo/demo.css">
+</head>
+<body>
+<h1>New appointment</h1>
+<p class="lead">This stands in for your Outlook calendar. In the real app you book in Outlook exactly like today,
+  and the app picks it up on its own.</p>
+<form id="f" class="card stack">
+  <label>Title<input id="subject" required value="Loader won't start"></label>
+  <label>Tech (invite them to the appointment)<select id="tech"></select></label>
+  <label>Location<select id="site"></select></label>
+  <div class="grid2">
+    <label>Date<input id="date" type="date" required></label>
+    <label>Start time<input id="time" type="time" required></label>
+  </div>
+  <label>How long<select id="dur"><option value="1">1 hour</option><option value="2" selected>2 hours</option><option value="3">3 hours</option><option value="4">4 hours</option><option value="8">All day</option></select></label>
+  <button class="primary" type="submit">Send</button>
+</form>
+<div id="done" class="card done stack" hidden style="margin-top:14px"></div>
+<script type="module">
+const $ = s => document.querySelector(s);
+const ref = await demo.reference();
+$('#tech').innerHTML = ref.technicians.map((t, i) => `<option value="${i}">${t.name}</option>`).join('');
+$('#site').innerHTML = ref.sites.map((s, i) => `<option value="${i}">${s.name} (${s.customer})</option>`).join('')
+  + '<option value="-1">Somewhere else (not on file)</option>';
+$('#site').value = '2';
+const now = new Date(), next = new Date(now.getTime() + 60 * 60 * 1000);
+$('#date').value = next.toLocaleDateString('en-CA');
+$('#time').value = `${String(next.getHours()).padStart(2, '0')}:00`;
+
+$('#f').onsubmit = async e => {
+  e.preventDefault();
+  const tech = ref.technicians[+$('#tech').value], site = ref.sites[+$('#site').value];
+  const start = new Date(`${$('#date').value}T${$('#time').value}`), end = new Date(start.getTime() + +$('#dur').value * 3600e3);
+  const out = await demo.book({ subject: $('#subject').value, location: { displayName: site ? site.name : 'Customer site' },
+    attendees: [{ emailAddress: { address: tech.email } }], start: { dateTime: start.toISOString() }, end: { dateTime: end.toISOString() },
+    techToken: tech.token });
+  const first = tech.name.split(' ')[0];
+  const today = start.toDateString() === new Date().toDateString();
+  $('#done').hidden = false;
+  $('#done').innerHTML = `<b>Sent!</b>
+    <div>${first}'s phone just got a <b>"New job"</b> message. The phone window has switched to ${first} so you can see it.</div>
+    ${today ? '<div>It also shows on the dashboard under <b>Today</b>.</div>'
+      : '<div class="small muted">It\'s not for today, so it won\'t be on today\'s list. The tech still gets the message.</div>'}
+    ${out.needs_attention ? '<div class="small" style="color:var(--warn)">The location isn\'t one we have on file, so the office would fill that in.</div>' : ''}
+    <div class="row"><button class="primary" onclick="window.close()">Done</button><button id="again">Book another</button></div>`;
+  $('#done').scrollIntoView({ behavior: 'smooth' });
+  $('#again').onclick = () => { $('#done').hidden = true; $('#subject').focus(); };
+};
+</script>
+</body>
+</html>

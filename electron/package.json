@@ -1,8 +1,36 @@
 {
   "name": "lonestar-dashboard",
-  "version": "0.1.0",
+  "productName": "Lonestar App Demo",
+  "version": "0.2.0",
   "description": "Lonestar Equip Pros office dashboard (desktop)",
+  "author": "Lonestar Equip Pros",
   "main": "main.js",
-  "scripts": { "start": "electron ." },
-  "devDependencies": { "electron": "^39.0.0" }
+  "scripts": {
+    "start": "electron .",
+    "copy-web": "node -e \"require('fs').cpSync('../web','web',{recursive:true})\"",
+    "dist:win": "npm run copy-web && electron-builder --win --publish never",
+    "dist:mac": "npm run copy-web && electron-builder --mac --publish never",
+    "dist:linux": "npm run copy-web && electron-builder --linux dir --publish never"
+  },
+  "devDependencies": {
+    "electron": "^39.0.0",
+    "electron-builder": "^26.0.0"
+  },
+  "build": {
+    "appId": "com.lonestarequippros.demo",
+    "artifactName": "Lonestar-App-Demo-Setup-${version}.${ext}",
+    "files": ["main.js", "demo/**", "web/**", "build/icon.png"],
+    "directories": { "output": "dist", "buildResources": "build" },
+    "win": { "target": [{ "target": "nsis", "arch": ["x64"] }], "icon": "build/icon.png" },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": "always",
+      "createStartMenuShortcut": true,
+      "shortcutName": "Lonestar App Demo",
+      "runAfterFinish": true
+    },
+    "mac": { "target": [{ "target": "dmg", "arch": ["universal"] }], "icon": "build/icon.png", "category": "public.app-category.business", "identity": null },
+    "dmg": { "artifactName": "Lonestar-App-Demo-${version}.${ext}" }
+  }
 }

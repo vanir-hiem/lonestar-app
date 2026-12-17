@@ -63,6 +63,13 @@ python scripts/demo_scenario.py          # optional: load a demo day
 Open http://localhost:8000/dashboard/ (office) and http://localhost:8000/tech/ (phone).
 Desktop app for the office PC: `cd electron && npm install && npm start`.
 
+**Standalone demo (no server needed).** With no `LONESTAR_URL` set, the desktop app runs fully offline on
+fictional data: a built-in stand-in for the API (`electron/demo/backend.js`, a port of the booking, intake,
+verification and estimate-check logic) serves the dashboard and a tech-phone window side by side, with a
+guided tour, a "Book a job (pretend Outlook)" form and a feedback notes panel that saves to the Desktop.
+GitHub Actions (`desktop-demo.yml`) builds a Windows installer and a Mac disk image on every push.
+Set `LONESTAR_URL=http://localhost:8000/dashboard/` to point the same app at a real API instead.
+
 Demo mode (`LONESTAR_DEMO=1`, the default) uses a rule-based extractor and writes QuickBooks estimates
 to CSV in `exports/`, so nothing leaves the machine. To go live, set `LONESTAR_DEMO=0` and:
 

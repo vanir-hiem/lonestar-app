@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Your feedback</title>
+<link rel="stylesheet" href="/shared/base.css">
+<link rel="stylesheet" href="/demo/demo.css">
+</head>
+<body>
+<h1>What do you think?</h1>
+<p class="lead">Write anything: what you like, what's confusing, what's missing, what you'd call things. Short notes are perfect.</p>
+<form id="f" class="card stack">
+  <label>Which part?<select id="area">
+    <option>General</option><option>Booking jobs / Outlook</option><option>Tech phone</option><option>Review queue</option>
+    <option>Work orders</option><option>Estimates / QuickBooks</option><option>Today screen</option><option>Numbers</option>
+    <option>Audit log</option><option>Something that's missing</option></select></label>
+  <div><div class="small muted" style="font-weight:600;margin-bottom:4px">How does it feel?</div>
+    <div class="chips" id="mood"><button type="button">Love it</button><button type="button">It's OK</button>
+      <button type="button">Confusing</button><button type="button">Missing something</button></div></div>
+  <label>Your note<textarea id="text" rows="5" required placeholder="Example: I'd want to see the customer's phone number on the job."></textarea></label>
+  <button class="primary" type="submit">Save note</button>
+</form>
+
+<div class="card" style="margin-top:14px">
+  <div class="row" style="justify-content:space-between"><h3>Your notes</h3><span class="small muted" id="count"></span></div>
+  <div id="list"></div>
+</div>
+
+<div class="card stack" style="margin-top:14px">
+  <div>Your notes are saved on your Desktop in <b>Lonestar app feedback.txt</b>. When you're finished, send that file back,
+    or click "Email my notes".</div>
+  <div class="row"><button id="email" class="primary">Email my notes</button><button id="show">Show the file</button></div>
+</div>
+<script type="module">
+// Fill in the address the notes should go to; left blank, the email opens with an empty "To".
+const FEEDBACK_TO = '';
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+let mood = '';
+$('#mood').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  mood = b.classList.contains('on') ? '' : b.textContent;
+  $('#mood').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b && mood));
+};
+function render({ notes }) {
+  $('#count').textContent = notes.length ? `${notes.length} saved` : '';
+  $('#list').innerHTML = notes.length ? notes.map((n, i) => `<div class="note"><div><div class="small muted">${esc(n.area)}${n.mood ? ' · ' + esc(n.mood) : ''}</div>
+    <pre>${esc(n.text)}</pre></div><button data-del="${i}" title="Delete this note">Delete</button></div>`).reverse().join('')
+    : '<p class="muted">No notes yet.</p>';
+  $('#list').querySelectorAll('[data-del]').forEach(b => b.onclick = async () => render(await demo.deleteNote(+b.dataset.del)));
+}
+$('#f').onsubmit = async e => {
+  e.preventDefault();
+  const text = $('#text').value.trim(); if (!text) return;
+  render(await demo.addNote({ area: $('#area').value, mood, text }));
+  $('#text').value = ''; mood = ''; $('#mood').querySelectorAll('button').forEach(x => x.classList.remove('on'));
+};
+$('#email').onclick = () => demo.emailNotes(FEEDBACK_TO);
+$('#show').onclick = () => demo.showNotesFile();
+render(await demo.notes());
+</script>
+</body>
+</html>
